@@ -17,13 +17,12 @@ module Jars
       def ensure_jars_loaded
         return if @@jars_loaded
 
-        configure_logging if Jars.debug?
+        configure_logging
 
         mima_dir = File.expand_path('mima', File.dirname(__FILE__))
 
         load File.join(mima_dir, "slf4j-api-#{SLF4J_VERSION}.jar")
         load File.join(mima_dir, "slf4j-simple-#{SLF4J_VERSION}.jar")
-        load File.join(mima_dir, "jcl-over-slf4j-#{SLF4J_VERSION}.jar")
         load File.join(mima_dir, "context-#{MIMA_VERSION}.jar")
         load File.join(mima_dir, "standalone-static-uber-#{MIMA_VERSION}.jar")
 
@@ -141,6 +140,12 @@ module Jars
 
       def configure_logging
         return unless Object.const_defined?(:ENV_JAVA)
+
+        unless Jars.debug?
+          # Resolver 2.x logs routine details (e.g. remote repository prefixes) at INFO
+          set_default_java_property('org.slf4j.simpleLogger.log.org.eclipse.aether', 'warn')
+          return
+        end
 
         set_default_java_property('org.slf4j.simpleLogger.defaultLogLevel', 'info')
         set_default_java_property('org.slf4j.simpleLogger.showThreadName', 'false')

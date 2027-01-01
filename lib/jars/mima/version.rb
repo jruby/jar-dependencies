@@ -2,28 +2,25 @@
 
 module Jars
   module Mima
-    MIMA_VERSION = '2.4.48'
-    SLF4J_VERSION = '2.0.18'
+    MIMA_VERSION = '3.0.5'
+    SLF4J_VERSION = '2.0.20'
 
     MAVEN_CENTRAL = 'https://repo.maven.apache.org/maven2'
     MIMA_DIR = 'lib/jars/mima'
 
     # GAV and SHA-1 checksum (as published on Maven Central) for each jar
     jars = %w[
-      org.slf4j:slf4j-api:2.0.18
-      78a9e7a37cd6360e0b818e86341b24123d28d4df
+      org.slf4j:slf4j-api:2.0.20
+      7fea9d92ba67e9b3c8f03515fb202b86a1fe44f6
 
-      org.slf4j:slf4j-simple:2.0.18
-      503354e24cb3a2c61f808a83934b76c2dc4ec4d8
+      org.slf4j:slf4j-simple:2.0.20
+      b08c9c3983e9fa3b37b929251523ae74ab7b680a
 
-      org.slf4j:jcl-over-slf4j:2.0.18
-      fb36c10c70e27bb427bb3cec86ac30bb83f667c7
+      eu.maveniverse.maven.mima:context:3.0.5
+      1a9d5afe1b3fc0ec7cf0c706e76c50770ee5d44e
 
-      eu.maveniverse.maven.mima:context:2.4.48
-      e792b92b226c2bdc829030c19f1239553dc1e382
-
-      eu.maveniverse.maven.mima.runtime:standalone-static-uber:2.4.48
-      b2bb20acce196213d1cbd39cbe1cdb76d8a6b67b
+      eu.maveniverse.maven.mima.runtime:standalone-static-uber:3.0.5
+      21db9b881a7a39213923faf01497ea68a1e1d627
     ]
 
     JARS = jars.each_slice(2).to_h do |gav, sha1|
