@@ -13,6 +13,7 @@ describe Jars::Mima do
       org.slf4j.simpleLogger.defaultLogLevel
       org.slf4j.simpleLogger.showThreadName
       org.slf4j.simpleLogger.log.org.apache.maven
+      org.slf4j.simpleLogger.log.org.eclipse.aether
     ]
     @previous = @properties.to_h { |property| [property, ENV_JAVA[property]] }
     @properties.each { |property| ENV_JAVA[property] = nil }
@@ -39,6 +40,29 @@ describe Jars::Mima do
     _($stderr.string).must_include '[mima] resolving artifact org.example:example:jar:1.0'
   ensure
     $stderr = STDERR
+  end
+
+  it 'quietens resolver logging unless debugging' do
+    Jars::Mima.send(:configure_logging)
+
+    _(ENV_JAVA['org.slf4j.simpleLogger.log.org.eclipse.aether']).must_equal 'warn'
+    _(ENV_JAVA['org.slf4j.simpleLogger.defaultLogLevel']).must_be_nil
+  end
+
+  it 'does not quieten resolver logging when debugging' do
+    ENV['JARS_DEBUG'] = 'true'
+    Jars.reset
+    Jars::Mima.send(:configure_logging)
+
+    _(ENV_JAVA['org.slf4j.simpleLogger.log.org.eclipse.aether']).must_be_nil
+    _(ENV_JAVA['org.slf4j.simpleLogger.defaultLogLevel']).must_equal 'info'
+  end
+
+  it 'routes commons-logging (bundled with mima) to slf4j' do
+    Jars::Mima.ensure_jars_loaded
+
+    factory = org.apache.commons.logging.LogFactory.getFactory
+    _(factory.java_class.name).must_equal 'org.apache.commons.logging.impl.Slf4jLogFactory'
   end
 
   it 'builds aether remote repositories from Jarfile repository declarations' do
